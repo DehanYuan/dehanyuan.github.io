@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# Private source documents must never be published.
+private_inputs/
+papers_raw/

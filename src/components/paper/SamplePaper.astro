@@ -1,0 +1,118 @@
+---
+import { Metrics, Comparison, BibTeX } from "../PaperInteractions";
+import type { SampleProject, Project } from "../../data/projects";
+interface Props {
+  project: SampleProject;
+  next: Project;
+}
+const { project, next } = Astro.props;
+---
+
+<main id="main" class="paper-main container">
+  <a class="back-link mono" href="/#projects">
+    ← BACK TO SELECTED WORK
+  </a>
+  <header class="paper-header">
+    <span class="eyebrow">
+      {project.venue} / {project.year}
+    </span>
+    <h1>{project.title}</h1>
+    <p class="paper-subtitle">{project.subtitle}</p>
+    <p class="authors">{project.authors}</p>
+    <div class="paper-links">
+      {project.pdf && (
+        <a
+          class="button primary"
+          href={project.pdf}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Paper ↗
+        </a>
+      )}
+      {project.codeUrl && (
+        <a
+          class="button secondary"
+          href={project.codeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Code ↗
+        </a>
+      )}
+      <a class="button secondary" href="#interactive-demo">
+        Interactive Demo ↓
+      </a>
+      <a class="button secondary" href="#citation">
+        BibTeX ↓
+      </a>
+    </div>
+  </header>
+  <section class="video-frame" aria-label="Project demonstration">
+    <div class="video-toolbar mono">
+      <span>
+        <i></i> RESEARCH DEMO
+      </span>
+      <span>{project.year} / PROTOTYPE</span>
+    </div>
+    {project.video ? (
+      <video controls playsinline preload="metadata" poster={project.cover}>
+        <source src={project.video} />
+        Your browser does not support HTML video.{" "}
+        <a href={project.video}>Download the demo.</a>
+      </video>
+    ) : (
+      <div class="video-placeholder">
+        <img
+          src={project.cover}
+          alt={project.coverAlt}
+          width="1200"
+          height="700"
+        />
+        <div class="demo-label">
+          <span class="demo-icon" aria-hidden="true">
+            ▷
+          </span>
+          <span>Demo video placeholder</span>
+          <small>A closer look, coming soon</small>
+        </div>
+      </div>
+    )}
+    <div class="video-bottom mono">
+      {project.video
+        ? "PLAY / EXPLORE THE METHOD"
+        : "ILLUSTRATIVE PREVIEW · VIDEO COMING SOON"}
+    </div>
+  </section>
+  <div class="paper-body">
+    <section class="abstract">
+      <span class="eyebrow">01 / OVERVIEW</span>
+      <h2>A closer look.</h2>
+      <p>{project.abstract}</p>
+    </section>
+    <section aria-label="Core metrics">
+      <Metrics metrics={project.metrics} client:visible />
+      <p class="demo-disclaimer mono">
+        DEMONSTRATION VALUES ONLY · REPLACE WITH VALIDATED RESULTS
+      </p>
+    </section>
+    <section id="interactive-demo" class="comparison-section">
+      <span class="eyebrow">02 / INTERACTIVE COMPARISON</span>
+      <h2>The difference in detail.</h2>
+      <p class="muted">Move the divider. Take a closer look.</p>
+      <Comparison comparison={project.comparison} client:load />
+    </section>
+    <section id="citation" class="citation-section">
+      <span class="eyebrow">03 / REFERENCE</span>
+      <h2>Build on this idea.</h2>
+      <BibTeX text={project.bibtex} client:load />
+    </section>
+    <a class="next-project" href={`/projects/${next.slug}/`}>
+      <div>
+        <span class="eyebrow">NEXT PROJECT</span>
+        <h3>{next.title}</h3>
+      </div>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</main>

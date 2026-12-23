@@ -1,0 +1,40 @@
+{
+  "name": "academic-homepage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "node scripts/verify-site.mjs --public-only && astro check && astro build && node scripts/verify-site.mjs",
+    "preview": "astro preview",
+    "check:site": "node scripts/verify-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "katex": "^0.19.1",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
+  }
+}

@@ -1,0 +1,235 @@
+---
+import "katex/dist/katex.min.css";
+import "../../styles/paper.css";
+import "../../styles/diagnostics.css";
+import type { TandemForceMethodsProject } from "../../data/projects";
+import PhaseStage from "./PhaseStage";
+import BlindWakeTest from "./BlindWakeTest";
+import ControlVolumeWorkbench from "./ControlVolumeWorkbench";
+import TheoryArena from "./TheoryArena";
+import MethodAdvisor from "./MethodAdvisor";
+import Equation from "./Equation";
+import MathFormula from "../paper/Math";
+import FigureLightbox from "../paper/FigureLightbox";
+import { BibTeX } from "../PaperInteractions";
+interface Props {
+  project: TandemForceMethodsProject;
+}
+const { project: p } = Astro.props;
+---
+
+<main id="main" class="diagnostics-essay container">
+  <a class="back-link mono" href="/#projects">
+    ← BACK TO SELECTED WORK
+  </a>
+  <div class="diagnostic-masthead mono">
+    <span>{p.tags[0]}</span>
+    <span>FLUID MECHANICS / DIAGNOSTICS ESSAY</span>
+    <span>{p.year}</span>
+  </div>
+  <div class="diagnostic-reading-layout">
+    <aside class="diagnostic-rail">
+      <nav aria-label="Six acts of the diagnostics essay">
+        <span class="mono">CONTENTS</span>
+        {p.acts.map((act, i) => (
+          <a href={`#${act.id}`} data-act-link={act.id}>
+            <span class="mono">0{i + 1}</span>
+            {act.label}
+          </a>
+        ))}
+      </nav>
+    </aside>
+    <div class="diagnostic-content">
+      <section id="question" data-diagnostic-act>
+        <span class="eyebrow">01 / {p.acts[0].label}</span>
+        <div class="diagnostic-hero">
+          <header>
+            <p class="diagnostic-publication mono">
+              {p.publication}
+              <br />
+              Online {p.onlineDate}
+            </p>
+            <h1>{p.title}</h1>
+            <p class="diagnostic-authors">
+              {p.authorDetails.map((author, i) => (
+                <span>
+                  {i > 0 ? ", " : ""}
+                  {author.name}
+                  <sup>
+                    {author.affiliation}
+                    {author.corresponding ? "*" : ""}
+                  </sup>
+                </span>
+              ))}
+            </p>
+            <div class="diagnostic-affiliations">
+              {p.affiliations.map((a) => (
+                <p>
+                  <sup>{a.marker}</sup> {a.text}
+                </p>
+              ))}
+            </div>
+            <p class="diagnostic-question">{p.question}</p>
+            <div class="diagnostic-links">
+              <a class="button primary" href="#wake-test">
+                Try the Wake Test ↓
+              </a>
+              <a href="#control-volume">Drag the Control Volume ↓</a>
+              <a href="#method-advisor">Method Advisor ↓</a>
+              {p.pdf && (
+                <a href={p.pdf} target="_blank" rel="noopener noreferrer">
+                  Paper (DOI) ↗
+                </a>
+              )}
+              <a href="#citation">BibTeX ↓</a>
+              {p.codeUrl && <a href={p.codeUrl}>Code ↗</a>}
+            </div>
+          </header>
+          <div class="diagnostic-hero-media">
+            <PhaseStage phases={p.phases} figures={p.figures} client:load />
+          </div>
+        </div>
+        <div class="diagnostic-parameters mono" aria-label="Model parameters">
+          {p.parameters.map((parameter) => (
+            <span>{parameter}</span>
+          ))}
+        </div>
+        <details class="diagnostic-disclosure">
+          <summary>The physical model · Eqs. (1)–(4)</summary>
+          <FigureLightbox figure={p.figures.schematic} client:load />
+          {p.equations.slice(0, 4).map((e) => (
+            <Equation equation={e} />
+          ))}
+        </details>
+      </section>
+      {p.acts.slice(1, 5).map((act, index) => (
+        <section id={act.id} data-diagnostic-act>
+          <header class="diagnostic-act-heading">
+            <span class="eyebrow">
+              0{index + 2} / {act.label}
+            </span>
+            <h2>{act.title}</h2>
+            <p>{act.introduction}</p>
+          </header>
+          {act.id === "wake-test" && (
+            <BlindWakeTest
+              blindTests={p.blindTests}
+              uiNotes={p.uiNotes}
+              profiles={p.profiles}
+              figures={p.figures}
+              client:visible
+            />
+          )}
+          {act.id === "control-volume" && (
+            <div id="interactive-demo">
+              <ControlVolumeWorkbench
+                modes={p.modes}
+                uiNotes={p.uiNotes}
+                figures={p.figures}
+                client:visible
+              />
+            </div>
+          )}
+          {act.id === "arena" && (
+            <TheoryArena
+              arena={p.arena}
+              uiNotes={p.uiNotes}
+              figures={p.figures}
+              equations={p.equations}
+              comparison={p.comparison}
+              forceDefinitions={p.forceDefinitions}
+              client:visible
+            />
+          )}
+          {act.id === "method-advisor" && (
+            <MethodAdvisor
+              advisor={p.advisor}
+              equations={p.equations}
+              client:visible
+            />
+          )}
+        </section>
+      ))}
+      <section id="references" data-diagnostic-act>
+        <header class="diagnostic-act-heading">
+          <span class="eyebrow">06 / {p.acts[5].label}</span>
+          <h2>{p.acts[5].title}</h2>
+          <p>{p.acts[5].introduction}</p>
+        </header>
+        <details class="diagnostic-disclosure" data-appendix="a">
+          <summary>Appendix A — Derivative-Moment Transformation</summary>
+          <p>{p.appendixNotes.a}</p>
+          {p.equations
+            .filter((e) => e.number.startsWith("A."))
+            .map((e) => (
+              <Equation equation={e} />
+            ))}
+        </details>
+        <details class="diagnostic-disclosure" data-appendix="b">
+          <summary>
+            Appendix B — Vorticity Continuity on a Zero-Thickness Flapping Plate
+          </summary>
+          <p>{p.appendixNotes.b}</p>
+          <MathFormula tex={p.appendixNotes.conclusion} display />
+          {p.equations
+            .filter((e) => e.number.startsWith("B."))
+            .map((e) => (
+              <Equation equation={e} />
+            ))}
+          <FigureLightbox figure={p.figures.continuity} client:load />
+        </details>
+        <div id="citation" class="diagnostic-citation">
+          <p class="mono">
+            DOI{" "}
+            <a href={p.pdf!} target="_blank" rel="noopener noreferrer">
+              {p.doi} ↗
+            </a>
+          </p>
+          <BibTeX text={p.bibtex} client:load />
+        </div>
+        <details class="diagnostic-disclosure source-precision">
+          <summary>Source precision & reading notes</summary>
+          {p.sourceNotes.map((note) => (
+            <p>{note}</p>
+          ))}
+        </details>
+      </section>
+    </div>
+  </div>
+  <a class="diagnostic-return" href="/#projects">
+    <span class="mono">CONTINUE EXPLORING</span>
+    <span>Return to selected work ↗</span>
+  </a>
+</main>
+<script>
+  const root = document.querySelector(".diagnostics-essay");
+  const sections = root?.querySelectorAll("[data-diagnostic-act]");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const seen = new WeakSet<Element>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        root?.querySelectorAll("[data-act-link]").forEach((link) => {
+          if (link.getAttribute("data-act-link") === entry.target.id)
+            link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+        if (!seen.has(entry.target) && !reduced.matches && !document.hidden)
+          entry.target.animate(
+            [
+              { opacity: 0.5, transform: "translateY(10px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            { duration: 650, easing: "cubic-bezier(.22,1,.36,1)" },
+          );
+        seen.add(entry.target);
+      }
+    },
+    { rootMargin: "-10% 0px -55% 0px", threshold: 0 },
+  );
+  sections?.forEach((section) => observer.observe(section));
+  document.addEventListener("astro:before-swap", () => observer.disconnect(), {
+    once: true,
+  });
+</script>

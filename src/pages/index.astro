@@ -1,0 +1,108 @@
+---
+import { existsSync } from "node:fs";
+import Layout from "../layouts/Layout.astro";
+import FlowCanvas from "../components/FlowCanvas";
+import Pillars from "../components/Pillars";
+import Projects from "../components/Projects";
+import { profile } from "../data/profile";
+import { projects } from "../data/projects";
+const showCv = profile.showCv || existsSync("public/cv.pdf");
+const years = projects
+  .map((project) => Number(project.year))
+  .filter(Number.isFinite);
+const yearRange = `${Math.min(...years)}—${Math.max(...years)}`;
+---
+
+<Layout>
+  <main id="main">
+    <section class="hero">
+      <FlowCanvas client:load />
+      <div class="hero-wash"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1>{profile.quote}</h1>
+          <p class="quote-attribution mono">{profile.quoteAttribution}</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#projects">
+              Explore my work <span>↗</span>
+            </a>
+            {showCv && (
+              <a
+                class="button secondary"
+                href={profile.cv}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Curriculum vitae ↓
+              </a>
+            )}
+          </div>
+          <div class="profile-note">
+            <img
+              src={profile.avatar}
+              alt={`${profile.name} placeholder portrait`}
+              width="38"
+              height="38"
+            />
+            <div>
+              <span>{profile.affiliation}</span>
+              <span class="muted">{profile.location}</span>
+            </div>
+          </div>
+        </div>
+        <div class="field-annotation mono">
+          <span>FIG. 01 / A FIELD OF POSSIBILITIES</span>
+          <span>CONTINUOUS EXPLORATION ↗</span>
+        </div>
+      </div>
+      <div class="container hero-bottom mono">
+        <span>PERSONAL RESEARCH INDEX / V.01</span>
+        <a href="#research">SCROLL TO EXPLORE ↓</a>
+      </div>
+    </section>
+    <section id="research" class="container section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">01 / RESEARCH DIRECTIONS</span>
+          <h2>Connected by curiosity.</h2>
+        </div>
+        <p>
+          Different perspectives. <br />A shared way of asking questions.
+        </p>
+      </div>
+      <Pillars client:visible />
+    </section>
+    <section id="projects" class="container section projects-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">02 / SELECTED PROJECTS & PAPERS</span>
+          <h2>Ideas, made tangible.</h2>
+        </div>
+        <span class="mono muted small">A SMALL SELECTION / {yearRange}</span>
+      </div>
+      <Projects client:load />
+    </section>
+    <section id="news" class="container section news-section">
+      <div class="news-intro">
+        <span class="eyebrow">03 / NEWS & MILESTONES</span>
+        <h2>Along the way.</h2>
+        <p class="muted">
+          Small steps, ongoing questions,
+          <br />
+          and things worth sharing.
+        </p>
+      </div>
+      <ol class="timeline">
+        {profile.news.map((item) => (
+          <li>
+            <time class="mono">{item.date}</time>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </main>
+</Layout>

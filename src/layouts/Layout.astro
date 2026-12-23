@@ -1,0 +1,131 @@
+---
+import "../styles/global.css";
+import "@fontsource/newsreader/400.css";
+import "@fontsource/newsreader/400-italic.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/jetbrains-mono/400.css";
+import { profile } from "../data/profile";
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = `${profile.name} — Research & selected work`,
+  description = profile.intro,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FAF9F5" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header">
+      <nav class="container nav" aria-label="Main navigation">
+        <a class="wordmark" href="/" aria-label={`${profile.name} home`}>
+          {profile.name}
+          <span class="status-dot"></span>
+        </a>
+        <div class="nav-links">
+          <a href="/#research">Research</a>
+          <a href="/#projects">Work</a>
+          <a href="/#news">Notes</a>
+          <a href="/#contact">Contact ↗</a>
+          <button
+            id="grid-toggle"
+            class="grid-toggle"
+            aria-label="Toggle drafting grid"
+            aria-pressed="false"
+            title="Toggle drafting grid"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M5 1v14M11 1v14M1 5h14M1 11h14"
+                fill="none"
+                stroke="currentColor"
+              />
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+    <slot />
+    <footer id="contact" class="container footer">
+      <div class="footer-intro">
+        <span class="eyebrow">A GOOD PLACE TO BEGIN</span>
+        <h2>Let’s exchange ideas.</h2>
+        <p>{profile.availability}</p>
+        <div class="footer-links">
+          {profile.email ? (
+            <a href={`mailto:${profile.email}`}>Email ↗</a>
+          ) : (
+            <span>
+              Email <small>coming soon</small>
+            </span>
+          )}
+          {profile.github ? (
+            <a href={profile.github} target="_blank" rel="noopener noreferrer">
+              GitHub ↗
+            </a>
+          ) : (
+            <span>
+              GitHub <small>coming soon</small>
+            </span>
+          )}
+          {profile.scholar ? (
+            <a href={profile.scholar} target="_blank" rel="noopener noreferrer">
+              Google Scholar ↗
+            </a>
+          ) : (
+            <span>
+              Scholar <small>coming soon</small>
+            </span>
+          )}
+        </div>
+      </div>
+      <div class="footer-bottom mono">
+        <span>
+          © {new Date().getFullYear()} {profile.name}
+        </span>
+        <span>Built with curiosity & a little precision.</span>
+        <a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+    <script>
+      const header = document.querySelector(".site-header");
+      const scroll = () =>
+        header?.classList.toggle("scrolled", window.scrollY > 16);
+      window.addEventListener("scroll", scroll, { passive: true });
+      scroll();
+      const toggle = document.querySelector<HTMLButtonElement>("#grid-toggle");
+      try {
+        const enabled = localStorage.getItem("drafting-grid") === "true";
+        document.body.classList.toggle("show-grid", enabled);
+        toggle?.setAttribute("aria-pressed", String(enabled));
+      } catch {}
+      toggle?.addEventListener("click", () => {
+        const enabled = document.body.classList.toggle("show-grid");
+        toggle.setAttribute("aria-pressed", String(enabled));
+        try {
+          localStorage.setItem("drafting-grid", String(enabled));
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,243 @@
+---
+import "katex/dist/katex.min.css";
+import "../../styles/paper.css";
+import "../../styles/aeroacoustics.css";
+import type { DrlFlowNoiseProject } from "../../data/projects";
+import PinballStudio from "./PinballStudio";
+import StudioEquation from "./StudioEquation.astro";
+import FigureTabs from "./FigureTabs";
+import RewardLab from "./RewardLab";
+import SourceMatrix from "./SourceMatrix";
+import ControlModes from "./ControlModes";
+import WallExplorer from "./WallExplorer";
+import MathFormula from "../paper/Math";
+import { BibTeX } from "../PaperInteractions";
+interface Props {
+  project: DrlFlowNoiseProject;
+}
+const { project: p } = Astro.props;
+const eq = (number: string) => p.equations.find((e) => e.number === number)!;
+---
+
+<main id="main" class="aero-studio container">
+  <a class="back-link mono" href="/#projects">
+    ← BACK TO SELECTED WORK
+  </a>
+  <header class="studio-title">
+    <div class="studio-badges mono">
+      <span>{p.tags[0]}</span>
+      <span>{p.tags[2]}</span>
+      <span>{p.publication}</span>
+    </div>
+    <h1>{p.title}</h1>
+    <p class="studio-authors">
+      {p.authorDetails.map((a, i) => (
+        <span>
+          {i ? ", " : ""}
+          {a.name}
+          <sup>
+            {a.affiliations}
+            {a.corresponding ? "*" : ""}
+          </sup>
+        </span>
+      ))}
+    </p>
+    <div class="studio-affiliations">
+      {p.affiliations.map((a) => (
+        <p>
+          <sup>{a.marker}</sup> {a.text}
+        </p>
+      ))}
+      <p>{p.contribution}</p>
+    </div>
+    <p class="studio-deck">{p.subtitle}</p>
+    <div class="studio-links">
+      <a
+        class="button primary"
+        href={p.pdf!}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Paper (DOI) ↗
+      </a>
+      <a class="button secondary" href="#trade-off">
+        Jump to Trade-off ↓
+      </a>
+      <a class="button secondary" href="#citation">
+        BibTeX ↓
+      </a>
+      {p.codeUrl && (
+        <a class="button secondary" href={p.codeUrl}>
+          Code ↗
+        </a>
+      )}
+    </div>
+    <span class="studio-online mono">Published online {p.onlineDate}</span>
+  </header>
+  <nav class="studio-nav" aria-label="Aeroacoustic control studio sections">
+    {p.sections.map((s, i) => (
+      <a href={`#${s.id}`} data-studio-link={s.id}>
+        <span class="mono">0{i + 1}</span> {s.label}
+      </a>
+    ))}
+  </nav>
+  <section id="pinball" class="studio-section" data-studio-section>
+    <header class="studio-section-heading">
+      <span class="eyebrow">01 / ACTIVE AEROACOUSTIC CONTROL STUDIO</span>
+      <h2>{p.sections[0].title}</h2>
+      <p>{p.sections[0].intro}</p>
+    </header>
+    <div id="interactive-demo">
+      <PinballStudio project={p} client:load />
+    </div>
+    <div class="studio-parameters mono">
+      {p.parameters.map((param) => (
+        <span>{param}</span>
+      ))}
+    </div>
+  </section>
+  <section id="td3-loop" class="studio-section" data-studio-section>
+    <header class="studio-section-heading">
+      <span class="eyebrow">02 / {p.sections[1].label}</span>
+      <h2>{p.sections[1].title}</h2>
+      <p>{p.sections[1].intro}</p>
+    </header>
+    <div class="td3-loop" aria-label="Near-field feedback loop">
+      {p.loop.map((item, i) => (
+        <div>
+          <span class="mono">0{i + 1}</span>
+          <h3>{item.label}</h3>
+          <p>{item.detail}</p>
+          <span class="loop-arrow" aria-hidden="true">
+            →
+          </span>
+        </div>
+      ))}
+    </div>
+    <div class="fwh-branch mono">FW-H · 100D · FAR-FIELD DIAGNOSTICS</div>
+    <p class="studio-note">{p.loopNote}</p>
+    <details class="studio-disclosure">
+      <summary>Table I · TD3 hyperparameters</summary>
+      <div class="studio-table-scroll">
+        <table class="studio-table">
+          <tbody>
+            {p.hyperparameters.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                <td class="mono">{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="studio-disclosure">
+      <summary>
+        Governing flow, FW-H and policy objective · Eqs. (1)–(3)
+      </summary>
+      {p.equations.slice(0, 3).map((e) => (
+        <StudioEquation equation={e} />
+      ))}
+    </details>
+    <FigureTabs
+      groups={p.validation}
+      figures={p.figures}
+      label="Proxy validation"
+      client:visible
+    />
+  </section>
+  <section id="trade-off" class="studio-section" data-studio-section>
+    <header class="studio-section-heading">
+      <span class="eyebrow">03 / {p.sections[2].label}</span>
+      <h2>{p.sections[2].title}</h2>
+      <p>{p.sections[2].intro}</p>
+    </header>
+    <div class="reward-equations">
+      <StudioEquation equation={eq("4")} />
+      <StudioEquation equation={eq("6")} />
+    </div>
+    <RewardLab project={p} client:visible />
+  </section>
+  <section id="sources" class="studio-section" data-studio-section>
+    <header class="studio-section-heading">
+      <span class="eyebrow">04 / {p.sections[3].label}</span>
+      <h2>{p.sections[3].title}</h2>
+      <p>{p.sections[3].intro}</p>
+    </header>
+    <StudioEquation equation={eq("5")} />
+    <div class="studio-decomposition">
+      <MathFormula tex={p.decomposition.tex} display />
+    </div>
+    <SourceMatrix project={p} client:visible />
+  </section>
+  <section id="modes" class="studio-section" data-studio-section>
+    <header class="studio-section-heading">
+      <span class="eyebrow">05 / {p.sections[4].label}</span>
+      <h2>{p.sections[4].title}</h2>
+      <p>{p.sections[4].intro}</p>
+    </header>
+    <ControlModes project={p} client:visible />
+  </section>
+  <section id="wall-bef" class="studio-section" data-studio-section>
+    <header class="studio-section-heading">
+      <span class="eyebrow">06 / {p.sections[5].label}</span>
+      <h2>{p.sections[5].title}</h2>
+      <p>{p.sections[5].intro}</p>
+    </header>
+    <div class="reward-equations">
+      <StudioEquation equation={eq("7")} />
+      <StudioEquation equation={eq("8")} />
+    </div>
+    <WallExplorer project={p} client:visible />
+  </section>
+  <section id="citation" class="studio-section" data-studio-section>
+    <header class="studio-section-heading">
+      <span class="eyebrow">07 / LIMITATIONS & CITATION</span>
+      <h2>{p.sections[6].title}</h2>
+      <p>{p.sections[6].intro}</p>
+    </header>
+    <ul class="studio-limitations">
+      {p.limitations.map((text) => (
+        <li>{text}</li>
+      ))}
+    </ul>
+    <p class="studio-doi mono">
+      DOI{" "}
+      <a href={p.pdf!} target="_blank" rel="noopener noreferrer">
+        {p.doi} ↗
+      </a>
+    </p>
+    <BibTeX text={p.bibtex} client:load />
+    <details class="studio-disclosure">
+      <summary>Source precision & illustration notes</summary>
+      {p.notes.map((note) => (
+        <p>{note}</p>
+      ))}
+    </details>
+  </section>
+  <a class="studio-return" href="/#projects">
+    Return to selected work ↗
+  </a>
+</main>
+<script>
+  const root = document.querySelector(".aero-studio");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        root?.querySelectorAll("[data-studio-link]").forEach((link) => {
+          if (link.getAttribute("data-studio-link") === entry.target.id)
+            link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      }
+    },
+    { rootMargin: "-20% 0px -55% 0px", threshold: 0 },
+  );
+  root
+    ?.querySelectorAll("[data-studio-section]")
+    .forEach((section) => observer.observe(section));
+  document.addEventListener("astro:before-swap", () => observer.disconnect(), {
+    once: true,
+  });
+</script>

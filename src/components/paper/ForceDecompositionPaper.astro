@@ -1,0 +1,206 @@
+---
+import "katex/dist/katex.min.css";
+import "../../styles/paper.css";
+import type { ForceDecompositionProject } from "../../data/projects";
+import Highlights from "./Highlights";
+import EquationExplorer from "./EquationExplorer";
+import PhaseForceChart from "./PhaseForceChart";
+import CaseExplorer from "./CaseExplorer";
+import FigureLightbox from "./FigureLightbox";
+import { BibTeX } from "../PaperInteractions";
+interface Props {
+  project: ForceDecompositionProject;
+}
+const { project } = Astro.props;
+const [motivation, framework, results] = project.narrative;
+const anchors = [
+  { id: "overview", label: "Overview" },
+  { id: "framework", label: "Framework" },
+  { id: "interactive-demo", label: "Phase & force" },
+  { id: "cases", label: "Flow cases" },
+  { id: "reconstruction", label: "Reconstruction" },
+  { id: "citation", label: "Citation" },
+];
+---
+
+<main id="main" class="container research-paper">
+  <a class="back-link mono" href="/#projects">
+    ← BACK TO SELECTED WORK
+  </a>
+  <header class="research-paper-header">
+    <div class="paper-classification mono">
+      <a href="/#projects">{project.tags[0]}</a>
+      <span>{project.year} / PUBLISHED</span>
+    </div>
+    <h1>{project.title}</h1>
+    <p class="paper-author-list">{project.authors}</p>
+    <p class="publication-line mono">
+      {project.publication}
+      <span>Online {project.onlineDate}</span>
+    </p>
+    <p class="paper-deck">{project.subtitle}</p>
+    <div class="paper-links">
+      <a class="button primary" href="#interactive-explorer">
+        Interactive Explorer ↓
+      </a>
+      <a class="button secondary" href="#citation">
+        BibTeX ↓
+      </a>
+      {project.pdf && (
+        <a
+          class="button secondary"
+          href={project.pdf}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Paper / DOI ↗
+        </a>
+      )}
+      {project.codeUrl && (
+        <a
+          class="button secondary"
+          href={project.codeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Code ↗
+        </a>
+      )}
+    </div>
+  </header>
+  <div class="paper-hero-figure">
+    <FigureLightbox figure={project.figures.hero} eager client:load />
+  </div>
+  <section class="paper-findings" aria-label="Key findings">
+    <span class="eyebrow">AT A GLANCE / FINDINGS FROM THE PAPER</span>
+    <Highlights items={project.highlights} client:visible />
+  </section>
+  <div class="research-reading-layout">
+    <aside class="reading-rail">
+      <nav aria-label="On this page">
+        <span class="mono">IN THIS PAPER</span>
+        {anchors.map((anchor, i) => (
+          <a href={`#${anchor.id}`} data-section-link={anchor.id}>
+            <span class="mono">0{i + 1}</span>
+            {anchor.label}
+          </a>
+        ))}
+      </nav>
+    </aside>
+    <div class="research-reading-content">
+      <section id="overview" class="paper-section" data-paper-reveal>
+        <span class="eyebrow">01 / {motivation.label.toUpperCase()}</span>
+        <h2>{motivation.title}</h2>
+        {motivation.paragraphs.map((text) => (
+          <p>{text}</p>
+        ))}
+        <span class="source-reference mono">{motivation.source}</span>
+      </section>
+      <section id="framework" class="paper-section" data-paper-reveal>
+        <span class="eyebrow">02 / {framework.label.toUpperCase()}</span>
+        <h2>{framework.title}</h2>
+        {framework.paragraphs.map((text) => (
+          <p>{text}</p>
+        ))}
+        <span class="source-reference mono">{framework.source}</span>
+        <div id="interactive-explorer" class="paper-module">
+          <EquationExplorer
+            equations={project.equations}
+            terms={project.terms}
+            definitions={project.definitions}
+            client:load
+          />
+        </div>
+      </section>
+      <section id="interactive-demo" class="paper-section" data-paper-reveal>
+        <span class="eyebrow">03 / PHASE & FORCE</span>
+        <h2>A phase shift changes the outcome.</h2>
+        <p>
+          Explore the minimum and mean horizontal forces printed in the paper.
+          Every point has a published value; the complete transcription is
+          available below the chart.
+        </p>
+        <div class="paper-module">
+          <PhaseForceChart
+            data={project.phaseData}
+            source={project.figures.chart}
+            client:load
+          />
+        </div>
+      </section>
+      <section id="cases" class="paper-section" data-paper-reveal>
+        <span class="eyebrow">04 / FLOW-STRUCTURE INTERACTION</span>
+        <h2>Read the mechanism in the field.</h2>
+        <p>
+          Switch among four published phase conditions. Compare pressure,
+          vorticity, local flow, and the resulting horizontal-force contribution
+          without changing the original scientific color scales.
+        </p>
+        <div class="paper-module">
+          <CaseExplorer cases={project.cases} client:load />
+        </div>
+      </section>
+      <section id="reconstruction" class="paper-section" data-paper-reveal>
+        <span class="eyebrow">05 / {results.label.toUpperCase()}</span>
+        <h2>{results.title}</h2>
+        {results.paragraphs.map((text) => (
+          <p>{text}</p>
+        ))}
+        <span class="source-reference mono">{results.source}</span>
+        <div class="paper-module">
+          <FigureLightbox figure={project.figures.reconstruction} client:load />
+        </div>
+      </section>
+      <section id="citation" class="paper-section" data-paper-reveal>
+        <span class="eyebrow">06 / REFERENCE</span>
+        <h2>Build on the work.</h2>
+        <p class="citation-doi">
+          DOI{" "}
+          <a href={project.pdf!} target="_blank" rel="noopener noreferrer">
+            {project.doi} ↗
+          </a>
+        </p>
+        <BibTeX text={project.bibtex} client:load />
+      </section>
+    </div>
+  </div>
+  <a class="paper-back-home" href="/#projects">
+    <span class="eyebrow">CONTINUE EXPLORING</span>
+    <span>Return to selected work ↗</span>
+  </a>
+</main>
+<script>
+  const sections = [
+    ...document.querySelectorAll<HTMLElement>(".research-paper .paper-section"),
+  ];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const revealed = new WeakSet<Element>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        document.querySelectorAll("[data-section-link]").forEach((link) => {
+          if (link.getAttribute("data-section-link") === entry.target.id)
+            link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+        if (
+          !revealed.has(entry.target) &&
+          !reduced.matches &&
+          !document.hidden
+        ) {
+          entry.target.animate(
+            [
+              { opacity: 0, transform: "translateY(12px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            { duration: 650, easing: "cubic-bezier(.22,1,.36,1)" },
+          );
+        }
+        revealed.add(entry.target);
+      }
+    },
+    { rootMargin: "-15% 0px -40% 0px", threshold: 0 },
+  );
+  sections.forEach((section) => observer.observe(section));
+</script>

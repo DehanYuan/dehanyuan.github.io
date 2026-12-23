@@ -1,0 +1,17 @@
+---
+import type { PaperEquation } from "../../data/projects";
+import MathFormula from "../paper/Math";
+interface Props {
+  equation: PaperEquation;
+}
+const { equation: e } = Astro.props;
+---
+
+<div class="studio-equation" data-equation={e.number}>
+  <div>
+    <MathFormula tex={e.tex} display />
+    <p>{e.description}</p>
+    <small class="mono">{e.source}</small>
+  </div>
+  <span class="mono">({e.number})</span>
+</div>

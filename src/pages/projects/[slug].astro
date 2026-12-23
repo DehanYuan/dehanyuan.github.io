@@ -1,0 +1,30 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { projects } from "../../data/projects";
+import { profile } from "../../data/profile";
+import SamplePaper from "../../components/paper/SamplePaper.astro";
+import ForceDecompositionPaper from "../../components/paper/ForceDecompositionPaper.astro";
+import TandemMethodsEssay from "../../components/diagnostics/TandemMethodsEssay.astro";
+import AeroacousticStudio from "../../components/aeroacoustics/AeroacousticStudio.astro";
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+const { project } = Astro.props;
+const next = projects[(projects.indexOf(project) + 1) % projects.length];
+const title = `${project.title} — ${project.kind !== "sample" ? project.publication : profile.name}`;
+---
+
+<Layout title={title} description={project.subtitle}>
+  {project.kind === "drl-flow-noise" ? (
+    <AeroacousticStudio project={project} />
+  ) : project.kind === "tandem-force-methods" ? (
+    <TandemMethodsEssay project={project} />
+  ) : project.kind === "force-decomposition" ? (
+    <ForceDecompositionPaper project={project} />
+  ) : (
+    <SamplePaper project={project} next={next} />
+  )}
+</Layout>
