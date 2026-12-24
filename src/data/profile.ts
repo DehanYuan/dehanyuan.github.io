@@ -38,21 +38,21 @@ export const profile = {
   news: [
     // TODO: replace with real news and milestone dates
     {
-      date: "2026.10",
-      title: "A new chapter in research",
+      date: "2026.08 - Present",
+      title: "Advanced Robotics Center, National University of Singapore, Singapore",
       description:
-        "Started exploring the space between physical simulation and interactive design.",
+        "Joint PhD Student",
     },
     {
-      date: "2026.06",
-      title: "Sharing work, starting conversations",
+      date: "2023.09 - Expected 2028.06",
+      title: "Zhejiang University & Westlake University, Hangzhou, China",
       description:
-        "Presented an early research prototype at a community workshop.",
+        "Ph.D. Candidate, Environmental Science and Engineering",
     },
     {
-      date: "2026.01",
-      title: "A small place for ongoing ideas",
-      description: "Launched this personal research notebook on the web.",
+      date: "2019.09 - 2023.06",
+      title: "Beijing Institute of Technology, Zhuhai, China",
+      description: "B.Eng., Unmanned Aerial Vehicle Systems Engineering",
     },
   ],
 };
