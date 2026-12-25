@@ -35,7 +35,6 @@ function Highlight({
       </div>
       <h2>{item.label}</h2>
       <p>{item.detail}</p>
-      <span className="source-reference mono">{item.source}</span>
     </article>
   );
 }

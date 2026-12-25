@@ -210,9 +210,11 @@ const eq = (number: string) => p.equations.find((e) => e.number === number)!;
     <BibTeX text={p.bibtex} client:load />
     <details class="studio-disclosure">
       <summary>Source precision & illustration notes</summary>
-      {p.notes.map((note) => (
-        <p>{note}</p>
-      ))}
+      {p.notes
+        .filter((note) => !/PDF page|article page/i.test(note))
+        .map((note) => (
+          <p>{note}</p>
+        ))}
     </details>
   </section>
   <a class="studio-return" href="/#projects">

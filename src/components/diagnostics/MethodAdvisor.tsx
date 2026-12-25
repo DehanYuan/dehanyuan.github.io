@@ -76,7 +76,7 @@ export default function MethodAdvisor({
             <span className="mono">THE TRADE-OFF</span>
             <p>{rule.tradeoff}</p>
           </div>
-          <span className="source-reference mono">{rule.source}</span>
+
           <details className="advisor-equation">
             <summary>Read the full expression</summary>
             <Equation

@@ -94,7 +94,6 @@ const anchors = [
         {motivation.paragraphs.map((text) => (
           <p>{text}</p>
         ))}
-        <span class="source-reference mono">{motivation.source}</span>
       </section>
       <section id="framework" class="paper-section" data-paper-reveal>
         <span class="eyebrow">02 / {framework.label.toUpperCase()}</span>
@@ -102,7 +101,7 @@ const anchors = [
         {framework.paragraphs.map((text) => (
           <p>{text}</p>
         ))}
-        <span class="source-reference mono">{framework.source}</span>
+
         <div id="interactive-explorer" class="paper-module">
           <EquationExplorer
             equations={project.equations}
@@ -146,7 +145,7 @@ const anchors = [
         {results.paragraphs.map((text) => (
           <p>{text}</p>
         ))}
-        <span class="source-reference mono">{results.source}</span>
+
         <div class="paper-module">
           <FigureLightbox figure={project.figures.reconstruction} client:load />
         </div>

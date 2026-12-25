@@ -33,7 +33,7 @@ export default function FigureLightbox({
           ref.current?.showModal();
           setOpen(true);
         }}
-        aria-label={`Enlarge ${figure.source}`}
+        aria-label="Enlarge figure"
       >
         <img
           src={figure.src}
@@ -46,10 +46,7 @@ export default function FigureLightbox({
           VIEW FIGURE ↗
         </span>
       </button>
-      <figcaption>
-        <span className="source-reference mono">{figure.source}</span>
-        {figure.caption}
-      </figcaption>
+      <figcaption>{figure.caption}</figcaption>
       <dialog
         ref={ref}
         className="figure-dialog"
@@ -66,7 +63,7 @@ export default function FigureLightbox({
         <div className="lightbox-content">
           <div className="lightbox-toolbar">
             <span id={title} className="mono">
-              {figure.source}
+              Figure preview
             </span>
             <div>
               <a href={figure.src} target="_blank" rel="noopener noreferrer">

@@ -195,7 +195,7 @@ export default function PhaseForceChart({
         <summary>Exact values & source figure</summary>
         <div className="table-scroll">
           <table>
-            <caption>Transcription of Figure 5 · PDF p. 5</caption>
+            <caption>Published force values</caption>
             <thead>
               <tr>
                 <th scope="col">ψ (deg.)</th>

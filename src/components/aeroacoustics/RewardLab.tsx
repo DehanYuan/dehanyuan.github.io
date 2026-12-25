@@ -34,7 +34,6 @@ export default function RewardLab({
             {p.pressure.after.toFixed(4)}
           </p>
           <p>{p.pressure.description}</p>
-          <span className="source-reference mono">{p.pressure.source}</span>
         </div>
       )}
       <div className="metric-chart-grid">

@@ -93,7 +93,6 @@ export default function BlindWakeTest({
                       : "PUBLISHED RESULT"}
                   </span>
                   <p>{test.reveal}</p>
-                  <small>{test.source}</small>
                 </motion.div>
               )}
             </article>

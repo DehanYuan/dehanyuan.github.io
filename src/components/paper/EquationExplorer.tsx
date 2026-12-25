@@ -49,7 +49,6 @@ export default function EquationExplorer({
             <h3>{selected.title}</h3>
             <p>{selected.description}</p>
             <p>{selected.role}</p>
-            <span className="source-reference mono">{selected.source}</span>
           </div>
           <figure className="term-schematic">
             <svg
@@ -145,7 +144,6 @@ export default function EquationExplorer({
             <div key={definition.tex}>
               <MathFormula tex={definition.tex} />
               <p>{definition.explanation}</p>
-              <span className="source-reference mono">{definition.source}</span>
             </div>
           ))}
         </div>
